@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Cake</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: radial-gradient(ellipse at bottom, #0b0c2b 0%, #000 100%);
+    overflow: hidden;
+    font-family: 'Arial', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+  }
+  .star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 2s infinite alternate;
+  }
+  @keyframes twinkle {
+    0% {opacity: 0.2;}
+    100% {opacity: 1;}
+  }
+  .cake {
+    position: relative;
+    width: 250px;
+    height: 180px;
+    background: linear-gradient(to bottom, #3a77d2, #2a4c9e);
+    border-radius: 0 0 20px 20px;
+    margin-top: 50px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+  }
+  .icing {
+    position: absolute;
+    top: -20px;
+    left: 0;
+    width: 100%;
+    height: 30px;
+    background: #e0f0ff;
+    border-radius: 50%;
+  }
+  .candle {
+    position: absolute;
+    width: 10px;
+    height: 40px;
+    background: #ffcc00;
+    top: -40px;
+    border-radius: 3px;
+  }
+  .flame {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    width: 6px;
+    height: 10px;
+    margin-left: -3px;
+    background: radial-gradient(circle, yellow 0%, orange 60%, red 100%);
+    border-radius: 50%;
+    animation: flicker 0.3s infinite alternate;
+  }
+  @keyframes flicker {
+    0% {transform: scale(1);}
+    50% {transform: scale(0.8);}
+    100% {transform: scale(1);}
+  }
+  .controls {
+    margin-top: 30px;
+    display: flex;
+    gap: 15px;
+  }
+  button {
+    padding: 8px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    background: #3a77d2;
+    color: white;
+    font-weight: bold;
+    transition: 0.2s;
+  }
+  button:hover {
+    background: #2a4c9e;
+  }
+  #counter {
+    margin-top: 15px;
+    font-size: 18px;
+    font-weight: bold;
+  }
+  .confetti {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: #ff0;
+    opacity: 0.9;
+    top: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: confetti-fall linear forwards;
+  }
+  @keyframes confetti-fall {
+    0% {transform: translateY(0) rotate(0deg);}
+    100% {transform: translateY(600px) rotate(360deg);}
+  }
+</style>
+</head>
+<body>
+
+<div class="cake">
+  <div class="icing"></div>
+</div>
+
+<div class="controls">
+  <button id="reset">Reset</button>
+  <button id="share">Share</button>
+</div>
+
+<div id="counter">Candles Lit: 24</div>
+
+<script>
+  // Stars
+  for (let i = 0; i < 100; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.top = Math.random() * window.innerHeight + 'px';
+    star.style.left = Math.random() * window.innerWidth + 'px';
+    star.style.width = star.style.height = Math.random() * 3 + 1 + 'px';
+    star.style.animationDuration = (Math.random()*3 + 1) + 's';
+    document.body.appendChild(star);
+  }
+
+  // Candles
+  const cake = document.querySelector('.cake');
+  const candleCount = 24;
+  const candles = [];
+  for(let i=0; i<candleCount; i++){
+    const candle = document.createElement('div');
+    candle.className = 'candle';
+    candle.style.left = (i*(cake.offsetWidth/candleCount) + 10) + 'px';
+    const flame = document.createElement('div');
+    flame.className = 'flame';
+    candle.appendChild(flame);
+    cake.appendChild(candle);
+    candles.push(candle);
+  }
+
+  function blowAllCandles(){
+    candles.forEach(c => {
+      const flame = c.querySelector('.flame');
+      if(flame) flame.remove();
+    });
+    triggerConfetti();
+  }
+
+  // Reset
+  document.getElementById('reset').addEventListener('click', () => {
+    candles.forEach(c => {
+      if(!c.querySelector('.flame')){
+        const flame = document.createElement('div');
+        flame.className = 'flame';
+        c.appendChild(flame);
+      }
+    });
+  });
+
+  // Share button
+  document.getElementById('share').addEventListener('click', () => {
+    alert('Share this page URL with your friends!');
+  });
+
+  // Confetti
+  function triggerConfetti() {
+    for(let i=0; i<150; i++){
+      const confetti = document.createElement('div');
+      confetti.className = 'confetti';
+      confetti.style.background = `hsl(${Math.random()*360}, 100%, 50%)`;
+      confetti.style.left = Math.random()*window.innerWidth + 'px';
+      confetti.style.animationDuration = (Math.random()*3+2)+'s';
+      confetti.style.width = confetti.style.height = Math.random()*8 + 4 + 'px';
+      document.body.appendChild(confetti);
+      setTimeout(()=> confetti.remove(), 5000);
+    }
+  }
+
+  // Microphone blow detection
+  if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+      const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const microphone = audioContext.createMediaStreamSource(stream);
+      const analyser = audioContext.createAnalyser();
+      analyser.fftSize = 512;
+      microphone.connect(analyser);
+      const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+      function detectBlow(){
+        analyser.getByteFrequencyData(dataArray);
+        const volume = dataArray.reduce((a,b) => a+b,0)/dataArray.length;
+        if(volume > 50){ // Adjust threshold if needed
+          blowAllCandles();
+        } else {
+          requestAnimationFrame(detectBlow);
+        }
+      }
+      detectBlow();
+    }).catch(err => console.log('Microphone access denied', err));
+  } else {
+    console.log('getUserMedia not supported');
+  }
+</script>
+
+</body>
+</html>
